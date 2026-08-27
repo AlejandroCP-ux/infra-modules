@@ -13,16 +13,20 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    services:
-      localstack:
-        image: localstack/localstack
-        ports: ["4566:4566"]
     env:
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
       AWS_DEFAULT_REGION: us-east-1
     steps:
       - uses: actions/checkout@v4
+
+      - name: start LocalStack
+        run: |
+          docker run -d --name localstack -p 4566:4566 localstack/localstack
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4566/_localstack/health && break
+            sleep 2
+          done
 
       - uses: hashicorp/setup-terraform@v3
 
